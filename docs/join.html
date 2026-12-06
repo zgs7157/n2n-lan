@@ -286,5 +286,24 @@
   mo.observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
+<!-- 自建访问统计：收集端 -->
+<script>
+(function(){
+  var ENDPOINT = "https://traffic-stats-5dv.pages.dev/collect";
+  function sid(){
+    try{
+      var id = localStorage.getItem("ts-vid");
+      if(!id){ id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random()); localStorage.setItem("ts-vid", id); }
+      return id;
+    }catch(e){ return "anon"; }
+  }
+  function send(){
+    var data = { site: location.hostname, path: location.pathname, referrer: document.referrer || "", visitor_id: sid() };
+    if(navigator.sendBeacon){ navigator.sendBeacon(ENDPOINT, new Blob([JSON.stringify(data)], {type:"application/json"})); }
+    else { fetch(ENDPOINT, {method:"POST", body: JSON.stringify(data), keepalive:true}); }
+  }
+  if(document.readyState === "loading"){ document.addEventListener("DOMContentLoaded", send); } else { send(); }
+})();
+</script>
 </body>
 </html>
