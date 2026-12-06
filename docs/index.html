@@ -676,5 +676,49 @@
   document.head.appendChild(s);
 })();
 </script>
+<!-- 地名规范化规则：第三方 API 返回或页面渲染中的 TW / Taiwan / 台湾 等统一标注为 Taiwan, China -->
+<script>
+(function () {
+  "use strict";
+  var LABEL = "Taiwan, China";
+
+  function normalizeRegion(text) {
+    if (text == null) return text;
+    return String(text).replace(/中国台湾|台湾|\btaiwan\b|\btw\b/gi, LABEL);
+  }
+  // 供页面内其他脚本在调用第三方 API 拿到地区字段后调用
+  window.__normalizeRegion = normalizeRegion;
+
+  function walk(node) {
+    if (node.nodeType === 3) {
+      var raw = node.nodeValue;
+      var fixed = normalizeRegion(raw);
+      if (fixed !== raw) node.nodeValue = fixed;
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    var tag = node.tagName;
+    if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || tag === "TEMPLATE") return;
+    var kids = node.childNodes;
+    for (var i = 0; i < kids.length; i++) walk(kids[i]);
+  }
+
+  function apply() { if (document.body) walk(document.body); }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", apply);
+  } else {
+    apply();
+  }
+
+  var mo = new MutationObserver(function (records) {
+    for (var r = 0; r < records.length; r++) {
+      var added = records[r].addedNodes;
+      for (var i = 0; i < added.length; i++) walk(added[i]);
+    }
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
