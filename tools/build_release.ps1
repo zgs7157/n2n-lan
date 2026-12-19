@@ -10,7 +10,7 @@ $icon   = Join-Path $client "n2n-lan.ico"
 $verFile = Join-Path $root "tools\version_info.txt"
 $py = "C:\Python314\python.exe"
 $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-$setupName = "n2n-lan-setup-1.2.1.exe"
+$setupName = "n2n-lan-setup-1.2.4.exe"
 
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 

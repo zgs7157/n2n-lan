@@ -91,7 +91,7 @@ MC_PORT = 25565            # 我的世界 Java 版默认端口
 MAX_ROOM_PLAYERS = 8       # 建议人数上限（仅提示，n2n 层不强制）
 
 # 版本号与在线更新（与 setup_n2n.iss 的 MyAppVersion、Release tag 保持一致）
-APP_VERSION = "1.2.3"
+APP_VERSION = "1.2.4"
 UPDATE_REPO = "zgs7157/n2n-lan"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % UPDATE_REPO
 UPDATE_PAGE = "https://github.com/%s/releases/latest" % UPDATE_REPO
@@ -116,7 +116,19 @@ DEFAULT_CONFIG = {
     "rooms": {},              # community -> {"subnet": "...", "key": "...", "my_ip": "...", "last_host": 2}
     "update_check": {"last": 0, "skip": ""},   # 上次自动检查时间戳 / 用户选择跳过的版本
     "star_prompted": False,   # 是否已经弹过「去 GitHub 点个 Star」提示
+    "pub_node": False,        # 公共常驻 supernode：开启后本机长期作为公共节点供他人连入
 }
+
+# 内置公共 supernode 候选池：无自有服务器且打洞失败时，兜底自动探测并切换。
+# 均为社区共享节点，可达性与协议版本以运行时探测/握手为准；用户可在「备用公共节点」里补充自有节点。
+BUILTIN_PUBLIC_NODES = [
+    "n2n.laiyx.win:10090",
+    "nton.eu.org:10090",
+    "n2n.lu8.win:10090",
+    "n2n.haoren.eu.org:10090",
+    "hk1.davisye.cn:7654",
+    "n2n.lucktu.com:10088",
+]
 
 RE_ROOM_CODE = re.compile(r"^([A-Za-z0-9_-]{3,32})@(10\.\d{1,3}\.0)#([A-Za-z0-9]{6,16})$")
 RE_SUBNET = re.compile(r"^10\.(\d{1,3})\.0$")
@@ -524,6 +536,27 @@ LANG_ZH.update({
     "role_guest": "成员",
     "member_self_suffix": "（我）",
     "members_wait": "正在收集房间成员…",
+    "pub_node_frame": "公共超级节点",
+    "pub_node_hint": "本机有可达的公网 IPv4 或 IPv6 时，可开启本机作为公共 supernode；其他用户把下方地址填进「自定义服务器」即可连入。",
+    "pub_node_off": "未开启",
+    "pub_node_on": "运行中（公共节点）",
+    "pub_node_checking": "正在检测本机网络…",
+    "pub_node_unavailable": "当前网络不适合作为公共节点：没有公网 IPv4，也没有公网 IPv6（CGNAT 下外部无法主动连入）。",
+    "pub_node_addr": "节点地址（发给其他用户）",
+    "pub_node_start": "开启公共节点",
+    "pub_node_stop": "停止公共节点",
+    "pub_node_started": "公共节点已开启",
+    "pub_node_stopped": "公共节点已停止",
+    "pub_node_fail": "节点启动失败：%(err)s",
+    "pub_node_nat_tip": "本机在路由器/NAT 后：需在路由器把 UDP %(port)d 转发到本机，外部才能连入。",
+    "pub_node_v6_tip": "IPv6 已就绪：在防火墙放行 UDP %(port)d 入站即可。",
+    "pub_node_copy": "复制地址",
+    "pub_node_copied": "已复制到剪贴板",
+    "pub_fallback_searching": "正在查找可用的公共服务器节点…",
+    "pub_fallback_none": "未找到可用的公共服务器节点：请检查网络，或在设置中补充备用公共节点。",
+    "pub_fallback_title": "已切换到公共服务器节点",
+    "pub_fallback_body": "当前通过共享公共 supernode 中转，房间数据经过对方服务器，所有流量都可能被对方看到，请勿传输隐私文件或其他敏感资料；此外中转可能使延迟升高。",
+    "log_pub_fallback": ">> 已切换到公共节点：%(sn)s（公共中转，注意隐私）",
 })
 LANG_EN.update({
     "members_fmt": "%(n)d in room · host %(host)s",
@@ -535,6 +568,27 @@ LANG_EN.update({
     "role_guest": "Member",
     "member_self_suffix": " (me)",
     "members_wait": "Collecting room members…",
+    "pub_node_frame": "Public supernode",
+    "pub_node_hint": "If this machine has a reachable public IPv4 or IPv6, you can run it as a public supernode. Others paste the address below into “Custom server” to join.",
+    "pub_node_off": "Off",
+    "pub_node_on": "Running (public node)",
+    "pub_node_checking": "Checking local network…",
+    "pub_node_unavailable": "This network is not suitable as a public node: no public IPv4 and no public IPv6 (inbound cannot reach you behind CGNAT).",
+    "pub_node_addr": "Node address (share with others)",
+    "pub_node_start": "Start public node",
+    "pub_node_stop": "Stop public node",
+    "pub_node_started": "Public node started",
+    "pub_node_stopped": "Public node stopped",
+    "pub_node_fail": "Failed to start node: %(err)s",
+    "pub_node_nat_tip": "Behind a router/NAT: forward UDP %(port)d to this machine on the router so others can reach you.",
+    "pub_node_v6_tip": "IPv6 is ready: allow inbound UDP %(port)d in the firewall.",
+    "pub_node_copy": "Copy address",
+    "pub_node_copied": "Copied to clipboard",
+    "pub_fallback_searching": "Looking for an available public server…",
+    "pub_fallback_none": "No available public server found: check your network or add a backup public node in settings.",
+    "pub_fallback_title": "Switched to a public server",
+    "pub_fallback_body": "Your room now relays through a shared public supernode, so the data passes through someone else's server and may be visible to them. Do not transfer private or sensitive files. Relay may also add latency.",
+    "log_pub_fallback": ">> Switched to public node: %(sn)s (public relay — watch your privacy)",
 })
 
 # 当前语言（启动时由 App 按配置/系统语言设置）
@@ -1060,6 +1114,49 @@ def parse_supernode(sn):
         except ValueError:
             return "v4", sn, 7654
     return "v4", sn, 7654
+
+
+def probe_supernode(sn, timeout=1.2):
+    """UDP 粗探公共节点：DNS 可解析且端口可连通即视为可达。返回 (ok, addr, port)。"""
+    try:
+        kind, host, port = parse_supernode(sn)
+        fam = socket.AF_INET6 if kind == "v6" else socket.AF_INET
+        infos = socket.getaddrinfo(host, port, fam, socket.SOCK_DGRAM)
+        if not infos:
+            return False, "", port
+        for _, _, _, _, addr in infos:
+            s = socket.socket(fam, socket.SOCK_DGRAM)
+            try:
+                s.settimeout(timeout)
+                s.connect(addr)
+                return True, addr[0], port
+            except OSError:
+                continue
+            finally:
+                s.close()
+    except Exception:
+        return False, "", 0
+    return False, "", 0
+
+
+def collect_public_candidates(cfg):
+    """合并用户备用公共节点与内置候选，去重保序（用户自配优先）。"""
+    nodes, seen = [], set()
+    for n in list(cfg.get("public_nodes") or []) + BUILTIN_PUBLIC_NODES:
+        n = (n or "").strip()
+        if n and n not in seen:
+            seen.add(n)
+            nodes.append(n)
+    return nodes
+
+
+def pick_public_node(cfg, timeout=1.2):
+    """遍历候选做粗探，返回第一个可达节点的原始地址；都不通返回 None。"""
+    for sn in collect_public_candidates(cfg):
+        ok, _, _ = probe_supernode(sn, timeout)
+        if ok:
+            return sn
+    return None
 
 
 def get_local_ipv6s():
@@ -2139,6 +2236,10 @@ class App:
             self.cfg["auto_broadcast"] = True
         self.session = EdgeSession(self)
         self.host_sn = HostSupernode()
+        self._pub_node_on = False       # 公共常驻 supernode 是否处于开启状态
+        self._pub_node_addr = ""         # 最近一次生成的分享地址
+        self._pub_node_widgets = {}     # 设置窗口里公共节点区块的控件（状态/地址/按钮）
+        self._used_public_fallback = False  # 本次连接是否兜底切到了公共节点（用于隐私提示）
         self.ip_alloc = IpAllocator()
         self._is_host = False
         self._ip_asked = False
@@ -2161,6 +2262,8 @@ class App:
         self._chat_cache = []
         self.chat_listener = ChatListener(self.on_chat_msg)
         self.chat_listener.start()
+        # 上次开启过公共常驻节点：后台按网络情况尝试恢复
+        self._restore_pub_node()
         # 房间在线成员：进房后在虚拟网段广播自己，所有人互相看得见
         self.presence = None
         self.mem_tree = None
@@ -2454,7 +2557,8 @@ class App:
         self._busy = False
         self._set_state("failed", note or tr("fail_final"))
         self.session.stop()
-        self.host_sn.stop()
+        if not self._pub_node_on:
+            self.host_sn.stop()
         self.ip_alloc.stop()
         self._connected = None
 
@@ -2482,6 +2586,7 @@ class App:
             except Exception:
                 pass
 
+        self._used_public_fallback = False
         try:
             ui(lambda: self._set_state("preparing", tr("prep_driver")))
             res = prepare_system()
@@ -2508,11 +2613,17 @@ class App:
                 stt = self.host_sn.start()
                 if stt in ("fail", "missing"):
                     nodes = [n.strip() for n in (cfg.get("public_nodes") or []) if n.strip()]
-                    if not nodes:
-                        ui(lambda: self._finish_fail(tr("fail_final")))
-                        return
-                    mode = "public"
-                    server = ",".join(nodes)
+                    if nodes:
+                        mode = "public"
+                        server = ",".join(nodes)
+                    else:
+                        picked = pick_public_node(cfg)
+                        if not picked:
+                            ui(lambda: self._finish_fail(tr("fail_final")))
+                            return
+                        self._used_public_fallback = True
+                        mode = "public"
+                        server = picked
             self._host_mode = mode
             invite = make_invite(params["code"], server)
             # 服务器就在本机：自己走回环，好友走公网/局域网地址（邀请码里带这个地址）
@@ -2581,6 +2692,7 @@ class App:
             except Exception:
                 pass
 
+        self._used_public_fallback = False
         try:
             ui(lambda: self._set_state("preparing", tr("prep_driver")))
             res = prepare_system()
@@ -2596,8 +2708,14 @@ class App:
                 elif nodes:
                     server = ",".join(nodes)
                 else:
-                    ui(lambda: self._finish_fail(tr("no_server_hint")))
-                    return
+                    # 无自有服务器：探测内置共享公共节点，挑一个可达的兜底切换
+                    ui(lambda: self._set_state("connecting", tr("pub_fallback_searching")))
+                    picked = pick_public_node(self.cfg)
+                    if not picked:
+                        ui(lambda: self._finish_fail(tr("pub_fallback_none")))
+                        return
+                    self._used_public_fallback = True
+                    server = picked
 
             self._host_mode = "public"
             ui(lambda: self._start_edge(params, server, make_invite(params["code"], server)))
@@ -2680,6 +2798,15 @@ class App:
         else:
             self._request_ip_async()
         self._sync_presence()
+
+        # 兜底切到共享公共节点：提示隐私与延迟风险（仅本次兜底触发）
+        if self._used_public_fallback:
+            try:
+                sn = (self._connected or {}).get("server", "")
+                self.append_log(tr("log_pub_fallback", sn=sn))
+                messagebox.showwarning(tr("pub_fallback_title"), tr("pub_fallback_body"), parent=self.root)
+            except Exception:
+                pass
 
     # ---------------- 房间在线成员 ----------------
     def _presence_name(self):
@@ -2879,16 +3006,25 @@ class App:
             mode = plan["mode"]
             self._plan_lan = plan.get("lan_ip", "")
             if mode == "none" or not server:
-                ui(lambda: self._finish_fail(tr("no_public_net")))
-                return
+                picked = pick_public_node(cfg)
+                if not picked:
+                    ui(lambda: self._finish_fail(tr("no_public_net")))
+                    return
+                self._used_public_fallback = True
+                server, mode = picked, "public"
             if mode in ("v4", "manual", "v6", "lan"):
                 stt = self.host_sn.start()
                 if stt in ("fail", "missing"):
                     nodes = [n.strip() for n in (cfg.get("public_nodes") or []) if n.strip()]
-                    if not nodes:
-                        ui(lambda: self._finish_fail(tr("fail_final")))
-                        return
-                    server, mode = ",".join(nodes), "public"
+                    if nodes:
+                        server, mode = ",".join(nodes), "public"
+                    else:
+                        picked = pick_public_node(cfg)
+                        if not picked:
+                            ui(lambda: self._finish_fail(tr("fail_final")))
+                            return
+                        self._used_public_fallback = True
+                        server, mode = picked, "public"
             self._host_mode = mode
             connect_server = server
             if mode in ("v4", "manual", "v6", "lan"):
@@ -2905,7 +3041,8 @@ class App:
         if not messagebox.askyesno(tr("info"), tr("leave_confirm")):
             return
         self.session.stop()
-        self.host_sn.stop()
+        if not self._pub_node_on:
+            self.host_sn.stop()
         self.ip_alloc.stop()
         self._connected = None
         self._busy = False
@@ -3022,6 +3159,24 @@ class App:
         self.txt_pub.insert("1.0", "\n".join(self.cfg.get("public_nodes") or []))
         ttk.Button(f_pub, text=tr("save"), command=self.save_supernode).pack(anchor="e", padx=8, pady=(0, 6))
 
+        f_pn = ttk.LabelFrame(body, text=tr("pub_node_frame"))
+        f_pn.pack(fill="x", pady=4)
+        ttk.Label(f_pn, text=tr("pub_node_hint"), foreground="#777",
+                  wraplength=580, justify="left").pack(anchor="w", padx=8, pady=(6, 2))
+        pn_status = ttk.Label(f_pn, text=tr("pub_node_off"))
+        pn_status.pack(anchor="w", padx=8)
+        pn_addr = tk.Text(f_pn, height=2, wrap="word")
+        pn_addr.pack(fill="x", padx=8, pady=(4, 2))
+        pn_addr.configure(state="disabled")
+        pn_bar = ttk.Frame(f_pn)
+        pn_bar.pack(fill="x", padx=8, pady=(2, 6))
+        pn_btn = ttk.Button(pn_bar, text=tr("pub_node_start"), command=self.toggle_public_node)
+        pn_btn.pack(side="left")
+        ttk.Button(pn_bar, text=tr("pub_node_copy"), command=self.copy_pub_node_addr).pack(side="left", padx=6)
+        self._pub_node_widgets = {"status": pn_status, "addr": pn_addr, "btn": pn_btn}
+        # 设置窗口每次重建，按当前常驻状态回显
+        self._set_pub_node_ui(online=self._pub_node_on)
+
         tools = ttk.LabelFrame(body, text=tr("advanced_tools"))
         tools.pack(fill="x", pady=6)
         bar = ttk.Frame(tools)
@@ -3098,6 +3253,138 @@ class App:
         self.cfg["public_nodes"] = nodes
         save_config(self.cfg)
         messagebox.showinfo(tr("info"), tr("save"))
+
+    # ---------------- 公共常驻超级节点 ----------------
+    def _pub_node_eligible(self, info):
+        """判定本机能否作为公共节点。返回 (ok, reasons[提示列表])。"""
+        v4_ok = info.get("verdict") in ("direct", "nat")
+        v6_ok = bool(info.get("ipv6_public"))
+        reasons = []
+        if info.get("verdict") == "nat":
+            reasons.append(tr("pub_node_nat_tip", port=DEFAULT_SUPERNODE_PORT))
+        if v6_ok:
+            reasons.append(tr("pub_node_v6_tip", port=DEFAULT_SUPERNODE_PORT))
+        return (v4_ok or v6_ok), reasons
+
+    def _pub_node_addresses(self, info):
+        """生成可分享的节点地址列表（IPv4:端口 / [IPv6]:端口）。"""
+        addrs = []
+        verdict = info.get("verdict")
+        pub4 = info.get("public_ip4") or ""
+        pub6 = info.get("public_ip6") or ""
+        local_ip = info.get("local_ip") or ""
+        if verdict == "direct" and local_ip:
+            addrs.append("%s:%d" % (local_ip, DEFAULT_SUPERNODE_PORT))
+        elif verdict == "nat" and pub4:
+            addrs.append("%s:%d" % (pub4, DEFAULT_SUPERNODE_PORT))
+        if pub6:
+            addrs.append("[%s]:%d" % (pub6, DEFAULT_SUPERNODE_PORT))
+        return addrs
+
+    def toggle_public_node(self):
+        if self._pub_node_on:
+            self._stop_public_node()
+            return
+        self._set_pub_node_ui(checking=True)
+
+        def work():
+            try:
+                info = detect_public_ip()
+            except Exception as e:
+                info = {"local_ip": "", "local_kind": "invalid", "public_ip4": "",
+                        "public_ip6": "", "ipv6_public": False, "verdict": "unknown",
+                        "errors4": str(e), "errors6": ""}
+            ok, reasons = self._pub_node_eligible(info)
+            if not ok:
+                self.root.after(0, lambda: self._set_pub_node_ui(unavailable=True))
+                return
+            stt = self.host_sn.start()
+            if stt in ("fail", "missing"):
+                self.root.after(0, lambda: self._set_pub_node_ui(fail=stt))
+                return
+            self._pub_node_on = True
+            self._pub_node_addr = "\n".join(self._pub_node_addresses(info))
+            self.cfg["pub_node"] = True
+            save_config(self.cfg)
+            self.root.after(0, lambda: self._set_pub_node_ui(online=True, reasons=reasons))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _stop_public_node(self):
+        self.host_sn.stop()
+        self._pub_node_on = False
+        self._pub_node_addr = ""
+        self.cfg["pub_node"] = False
+        save_config(self.cfg)
+        self._set_pub_node_ui()
+
+    def _restore_pub_node(self):
+        """启动时按配置恢复公共常驻节点（后台检测，不阻塞界面）。"""
+        if not self.cfg.get("pub_node") or self._pub_node_on or self.host_sn.running:
+            return
+
+        def work():
+            try:
+                info = detect_public_ip()
+            except Exception:
+                return
+            ok, _ = self._pub_node_eligible(info)
+            if not ok:
+                return
+            stt = self.host_sn.start()
+            if stt in ("fail", "missing"):
+                return
+            self._pub_node_on = True
+            self._pub_node_addr = "\n".join(self._pub_node_addresses(info))
+            self.root.after(0, lambda: self._set_pub_node_ui(online=True))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _set_pub_node_ui(self, checking=False, unavailable=False, fail=None,
+                         online=False, reasons=None):
+        w = self._pub_node_widgets
+        if not w:
+            return
+        status, addr, btn = w["status"], w["addr"], w["btn"]
+
+        def _show_addr(lines):
+            addr.configure(state="normal")
+            addr.delete("1.0", "end")
+            if lines:
+                addr.insert("1.0", "\n".join(lines))
+            addr.configure(state="disabled")
+
+        if checking:
+            status.configure(text=tr("pub_node_checking"))
+            btn.configure(state="disabled")
+            return
+        if fail:
+            status.configure(text=tr("pub_node_fail", err=fail))
+            btn.configure(text=tr("pub_node_start"), state="normal")
+            return
+        if unavailable:
+            status.configure(text=tr("pub_node_unavailable"))
+            btn.configure(text=tr("pub_node_start"), state="normal")
+            return
+        if online:
+            lines = [self._pub_node_addr] if self._pub_node_addr else []
+            if reasons:
+                lines += reasons
+            _show_addr(lines)
+            status.configure(text=tr("pub_node_on"))
+            btn.configure(text=tr("pub_node_stop"), state="normal")
+            self.append_log(tr("pub_node_started"))
+            return
+        _show_addr([])
+        status.configure(text=tr("pub_node_off"))
+        btn.configure(text=tr("pub_node_start"), state="normal")
+
+    def copy_pub_node_addr(self):
+        if not self._pub_node_addr:
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(self._pub_node_addr)
+        messagebox.showinfo(tr("info"), tr("pub_node_copied"), parent=self.root)
 
     def save_settings(self):
         self.cfg["mc_mode"] = bool(self.var_mc.get())
