@@ -147,7 +147,7 @@ LANG_ZH = {
     "star_later": "以后再说",
     "star_thanks": "谢谢支持！",
     "server_frame": "服务器（公网 supernode）",
-    "server_fmt": "格式 IP:端口 或 IPv6 地址（如 2409:xxxx），IPv6 自动走转发器；多个用逗号分隔",
+    "server_fmt": "格式 IP:端口 或 IPv6 地址（如 2409:xxxx），IPv6 直接连，支持 [v6]:7654；多个用逗号分隔",
     "save": "保存",
     "room_frame": "房间",
     "create_room": "创建房间（我是房主）",
@@ -308,7 +308,7 @@ LANG_ZH = {
     "host_mode_public": "房间已就绪（公共节点中转）",
     "host_mode_manual": "房间已就绪。如果好友进不来：在路由器把 UDP 7654 转发到 %(lan)s，再让好友重新加入。",
     "lan_unknown": "本机局域网地址",
-    "log_v6_gateway": ">> 已开启 IPv6 反向转发器：[::]:%(port)d → 本机 supernode（好友可用 IPv6 地址连进来）",
+    "log_v6_gateway": ">> 内置 supernode 已按 IPv6/IPv4 双栈监听（端口 %(port)d），好友可直接用 IPv6 地址连进来",
     "log_v6_gateway_fail": ">> IPv6 反向转发器没能启动，好友可能连不上；可让好友改走同一局域网或换网络",
     "log_alloc_up": ">> 房主 IP 发号已开启（%(ip)s:%(port)d），好友进房会自动领到不重复的虚拟 IP",
     "log_alloc_fail": ">> IP 发号服务没能启动，好友可能撞到同一个虚拟 IP",
@@ -340,7 +340,7 @@ LANG_EN = {
     "star_go": "Star on GitHub",
     "star_later": "Maybe later",
     "star_thanks": "Thanks for the support!",
-    "server_fmt": "Format IP:port or an IPv6 address (e.g. 2409:xxxx); IPv6 uses local forwarder; comma separated",
+    "server_fmt": "Format IP:port or an IPv6 address (e.g. 2409:xxxx); IPv6 is dialled directly; comma separated",
     "save": "Save",
     "room_frame": "Room",
     "create_room": "Create Room (I'm host)",
@@ -501,7 +501,7 @@ LANG_EN = {
     "host_mode_public": "Room ready (public node relay)",
     "host_mode_manual": "Room ready. If your friend can't get in: forward UDP 7654 to %(lan)s on your router, then ask them to rejoin.",
     "lan_unknown": "this PC's LAN address",
-    "log_v6_gateway": ">> IPv6 reverse forwarder is up: [::]:%(port)d -> local supernode (friends can join over IPv6)",
+    "log_v6_gateway": ">> Built-in supernode is listening dual-stack on port %(port)d; friends can join over IPv6 directly",
     "log_v6_gateway_fail": ">> The IPv6 reverse forwarder did not start; friends may not reach you. Try the same LAN or another network.",
     "log_alloc_up": ">> Host IP allocation is up (%(ip)s:%(port)d); joiners get a unique virtual IP automatically",
     "log_alloc_fail": ">> IP allocation did not start; joiners may end up on the same virtual IP",
@@ -1096,7 +1096,7 @@ def make_join_link(host, port=25565, room="开黑房"):
 
 def parse_supernode(sn):
     """解析 supernode 输入，返回 (kind, host, port)。
-    kind: "v6"（IPv6 地址，端口默认 7654，edge 不认 IPv6 地址，需走转发器）
+    kind: "v6"（IPv6 地址，端口默认 7654，引擎已双栈，直接连）
           "v4"（IPv4 或域名，host:port 或纯 host）
     支持格式：1.2.3.4:7654 / host:port / [2409:xxxx]:7654 / 2409:xxxx（多冒号视为 IPv6）
     """
@@ -1934,17 +1934,8 @@ class EdgeSession:
                 continue
             kind, host, port = parse_supernode(sn)
             if kind == "v6":
-                if host.lower() in local_v6:
-                    # 开房者填的是自己的 IPv6（supernode 就在本机）→ 直连本机，无需转发器
-                    args += ["-l", "127.0.0.1:7654"]
-                    continue
-                lp = self._start_forwarder(host, port)
-                if lp is not None:
-                    self.app.append_log(tr("log_fw_started", v6=host, lp=lp))
-                    args += ["-l", "127.0.0.1:%d" % lp]
-                else:
-                    # 转发器不可用：直连本机端口碰运气（本机就是服务器时有效）
-                    args += ["-l", "127.0.0.1:7654"]
+                # 引擎已支持 IPv6 双栈：直接把 v6 地址交给 edge，不再经本机 UDP 转发
+                args += ["-l", "[%s]:%d" % (host, port)]
             else:
                 args += ["-l", sn]
         cfg = self.app.cfg
@@ -2745,15 +2736,11 @@ class App:
             self._start_v6_gateway()
 
     def _start_v6_gateway(self):
-        """IPv6 兜底：supernode 只监听 IPv4，这里对 IPv6 世界开门。"""
+        """内置 supernode 已是 IPv6/IPv4 双栈，直接对外，无需再起反向转发器。"""
         if self._v6_gateway_up:
             return
-        ok = self.session.start_server_forwarder(DEFAULT_SUPERNODE_PORT, DEFAULT_SUPERNODE_PORT)
-        self._v6_gateway_up = bool(ok)
-        if ok:
-            self.append_log(tr("log_v6_gateway", port=DEFAULT_SUPERNODE_PORT))
-        else:
-            self.append_log(tr("log_v6_gateway_fail"))
+        self._v6_gateway_up = True
+        self.append_log(tr("log_v6_gateway", port=DEFAULT_SUPERNODE_PORT))
 
     def _on_edge_log(self, line):
         """edge 日志 → 人话状态机（后台线程调用）"""
