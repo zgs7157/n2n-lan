@@ -53,6 +53,14 @@
     padding:6px 14px; border-radius:8px; font-size:14px; font-weight:600;
   }
   .nav-links .and:hover{text-decoration:none; background:rgba(95,179,245,.18); border-color:#5FB3F5}
+  .nav-links .ios{
+    color:#63C74D; background:rgba(99,199,77,.10); border:1px solid rgba(99,199,77,.45);
+    padding:6px 14px; border-radius:8px; font-size:14px; font-weight:600;
+  }
+  .nav-links .ios:hover{text-decoration:none; background:rgba(99,199,77,.18); border-color:#63C74D}
+  .ios-steps{padding-left:20px; margin:6px 0 0; font-size:14px; color:var(--muted)}
+  .ios-steps li{margin-bottom:7px}
+  .dl-wide{grid-column:1 / -1}
   .pro-banner{
     margin:0 0 28px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
     background:linear-gradient(90deg,rgba(228,101,95,.10),rgba(228,101,95,.02));
@@ -221,6 +229,7 @@
       <a href="#download" data-i18n="nav-download">下载</a>
       <a href="#faq" data-i18n="nav-faq">常见问题</a>
       <a class="and" href="https://n2n-lan-android.pages.dev/" data-i18n="nav-and">安卓版 ↗</a>
+      <a class="ios" href="https://n2n-lan-ios.pages.dev/" data-i18n="nav-ios">iOS 版 ↗</a>
       <a class="pro" href="https://zgs7157.github.io/n2n-lan-pro/" data-i18n="nav-pro">Pro 版 ↗</a>
       <a class="gh" href="https://github.com/zgs7157/n2n-lan" target="_blank" rel="noopener" data-i18n="nav-gh">GitHub</a>
       <button class="lang-btn" id="langBtn" aria-label="Switch language">English</button>
@@ -467,6 +476,46 @@
   </div>
 </section>
 
+<!-- ===== iPhone ===== -->
+<section id="ios">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 data-i18n="ios-title">iPhone 怎么进房间</h2>
+      <p data-i18n="ios-sub">iOS 没有安卓那样的系统级 VpnService，而真正的系统隧道（NetworkExtension）只有付费开发者账号才签得出来。所以 iPhone 有两条路：一条借现成 App 拿系统级隧道，一条用本项目的免签名安装包。</p>
+    </div>
+    <div class="dl">
+      <div class="dl-box">
+        <h3 data-i18n="ios1-t">方法一 · VX 代理客户端 ＋ 电脑当出口</h3>
+        <div class="meta">美区 App Store · 系统级 · 全部 App 可用</div>
+        <p data-i18n="ios1-p">iPhone 装 VX（它自带系统隧道权限），把「节点」填成电脑上跑的房间出口脚本，再加一条 IP-CIDR 10.0.0.0/8 规则，把房间网段整个送进隧道。打开 TUN 后浏览器、游戏、任何 App 都能直接访问 10.x.0.x。代价是电脑必须先进房间，并且手机要能连到这台电脑。</p>
+        <div class="dl-actions">
+          <a class="btn primary" href="https://apps.apple.com/us/app/vx%E4%BB%A3%E7%90%86%E5%AE%A2%E6%88%B7%E7%AB%AF/id6744701950?l=zh-Hans-CN" target="_blank" rel="noopener" data-i18n="ios1-btn1">VX 代理客户端</a>
+          <a class="btn ghost" href="https://github.com/zgs7157/n2n-lan-pro/blob/main/client/room_egress.py" target="_blank" rel="noopener" data-i18n="ios1-btn2">房间出口脚本</a>
+        </div>
+      </div>
+      <div class="dl-box">
+        <h3 data-i18n="ios2-t">方法二 · N2N LAN iOS 房间代理</h3>
+        <div class="meta">未签名 ipa · 免费 Apple ID 侧载 · 7 天重签</div>
+        <p data-i18n="ios2-p">本项目自己的 iOS 版：App 里装着 n2n 引擎和用户态协议栈，进房后在本机开一个 SOCKS5 端口（127.0.0.1:1080），把支持代理的 App 或浏览器指过去就能访问房间网段。不依赖电脑，但系统级不行，只对支持 SOCKS5 的 App 生效。</p>
+        <div class="dl-actions">
+          <a class="btn primary" href="https://github.com/zgs7157/n2n-lan-ios/releases/download/v1.1.0/N2NLanShare-unsigned.ipa" data-i18n="ios2-btn1">下载 ipa v1.1.0</a>
+          <a class="btn ghost" href="https://n2n-lan-ios.pages.dev/" target="_blank" rel="noopener" data-i18n="ios2-btn2">iOS 版官网</a>
+        </div>
+      </div>
+      <div class="dl-box dl-wide">
+        <h3 data-i18n="ios3-t">方法一具体怎么配</h3>
+        <ol class="ios-steps">
+          <li data-i18n="ios3-li1">电脑用 n2n LAN Pro 进房间，确认 TAP 网卡拿到 10.x.0.x 地址</li>
+          <li data-i18n="ios3-li2">电脑起出口：python room_egress.py --bind 0.0.0.0 --port 10808，并在防火墙放行 TCP 10808</li>
+          <li data-i18n="ios3-li3">VX → 节点 → 添加 SOCKS5：服务器填电脑局域网 IP（如 192.168.0.104），端口 10808，无认证</li>
+          <li data-i18n="ios3-li4">VX → 路由规则：IP-CIDR,10.0.0.0/8 指向该节点，其余走 DIRECT</li>
+          <li data-i18n="ios3-li5">打开 TUN 模式，之后任何 App 直接访问 http://10.x.0.x 就通了；手机用蜂窝时把服务器换成电脑的公网 IPv6 地址</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== FAQ ===== -->
 <section id="faq">
   <div class="wrap">
@@ -500,6 +549,7 @@
     <div class="links">
       <a href="https://github.com/zgs7157/n2n-lan" target="_blank" rel="noopener" data-i18n="foot-gh">GitHub</a>
       <a href="https://n2n-lan-android.pages.dev/" data-i18n="foot-and">安卓版</a>
+      <a href="https://n2n-lan-ios.pages.dev/" data-i18n="foot-ios">iOS 版</a>
       <a href="https://zgs7157.github.io/n2n-lan-pro/" data-i18n="foot-pro">Pro 版</a>
       <a href="https://github.com/zgs7157/n2n-lan/blob/main/README.md" target="_blank" rel="noopener" data-i18n="foot-doc">文档</a>
       <a href="https://github.com/zgs7157/n2n-lan/blob/main/README_EN.md" target="_blank" rel="noopener">English</a>
@@ -520,7 +570,7 @@
       "doc-title":"n2n 房间式虚拟局域网 — MC 异地联机工具",
       "logo":"n2n 房间 LAN",
       "nav-features":"特性","nav-how":"工作原理","nav-start":"快速开始","nav-download":"下载","nav-faq":"常见问题","nav-gh":"GitHub",
-      "nav-pro":"Pro 版 ↗", "nav-and":"安卓版 ↗",
+      "nav-pro":"Pro 版 ↗", "nav-and":"安卓版 ↗", "nav-ios":"iOS 版 ↗",
       "pro-banner-t":"N2N LAN Pro 专业版","pro-banner-p":"在免费版之上加了网络诊断、连接审计、房间库与高级参数；房间码与免费版互通，可与免费版并存安装。","pro-banner-btn":"看看 Pro 版 →",
       "kicker":"N2N · 房间式虚拟局域网",
       "hero-h1-1":"把远方的电脑，","hero-h1-2":"变成","hero-h1-3":"同一个房间",
@@ -559,13 +609,28 @@
       "q2-t":"为什么不能只把 exe 发给朋友？","q2-p":"不用了，现在直接把安装包发给对方装上就行（绿色版 zip 也行）。exe 仍需同目录的 bin/（edge 引擎）、driver/（TAP 虚拟网卡驱动）、tools/ 才能工作，所以别只单独拷一个 exe。",
       "q3-t":"双方都显示「已连接」但游戏里看不到对方？","q3-p":"先确认两边用的是同一条 8 位邀请码（输错一位就是另一个房间，自然互相看不见）；再确认 MC 版本与模组完全一致。仍然看不到，就在「多人游戏 → 直接连接」里填 10.x.0.1:25565，绕开局域网自动发现。",
       "q4-t":"一个房间能进几个人？","q4-p":"官方 supernode 引擎本身不限制人数，实际体验建议控制在 8 人以内：人多时一部分流量会走服务器中转，房主的上传带宽更容易成为瓶颈。客户端也不强制限流，这一点如实说明。",
-      "foot-license":"MIT License · 基于 n2n (GPLv3) 与 OpenVPN TAP 驱动 (GPLv2) · 本页与项目同源开源","foot-gh":"GitHub","foot-pro":"Pro 版","foot-doc":"文档","foot-and":"安卓版"
+      "foot-license":"MIT License · 基于 n2n (GPLv3) 与 OpenVPN TAP 驱动 (GPLv2) · 本页与项目同源开源","foot-gh":"GitHub","foot-pro":"Pro 版","foot-doc":"文档","foot-and":"安卓版",
+      "foot-ios":"iOS 版",
+      "ios-title":"iPhone 怎么进房间",
+      "ios-sub":"iOS 没有安卓那样的系统级 VpnService，而真正的系统隧道（NetworkExtension）只有付费开发者账号才签得出来。所以 iPhone 有两条路：一条借现成 App 拿系统级隧道，一条用本项目的免签名安装包。",
+      "ios1-t":"方法一 · VX 代理客户端 ＋ 电脑当出口",
+      "ios1-p":"iPhone 装 VX（它自带系统隧道权限），把「节点」填成电脑上跑的房间出口脚本，再加一条 IP-CIDR 10.0.0.0/8 规则，把房间网段整个送进隧道。打开 TUN 后浏览器、游戏、任何 App 都能直接访问 10.x.0.x。代价是电脑必须先进房间，并且手机要能连到这台电脑。",
+      "ios1-btn1":"VX 代理客户端","ios1-btn2":"房间出口脚本",
+      "ios2-t":"方法二 · N2N LAN iOS 房间代理",
+      "ios2-p":"本项目自己的 iOS 版：App 里装着 n2n 引擎和用户态协议栈，进房后在本机开一个 SOCKS5 端口（127.0.0.1:1080），把支持代理的 App 或浏览器指过去就能访问房间网段。不依赖电脑，但系统级不行，只对支持 SOCKS5 的 App 生效。",
+      "ios2-btn1":"下载 ipa v1.1.0","ios2-btn2":"iOS 版官网",
+      "ios3-t":"方法一具体怎么配",
+      "ios3-li1":"电脑用 n2n LAN Pro 进房间，确认 TAP 网卡拿到 10.x.0.x 地址",
+      "ios3-li2":"电脑起出口：python room_egress.py --bind 0.0.0.0 --port 10808，并在防火墙放行 TCP 10808",
+      "ios3-li3":"VX → 节点 → 添加 SOCKS5：服务器填电脑局域网 IP（如 192.168.0.104），端口 10808，无认证",
+      "ios3-li4":"VX → 路由规则：IP-CIDR,10.0.0.0/8 指向该节点，其余走 DIRECT",
+      "ios3-li5":"打开 TUN 模式，之后任何 App 直接访问 http://10.x.0.x 就通了；手机用蜂窝时把服务器换成电脑的公网 IPv6 地址"
     },
     en: {
       "doc-title":"N2N Room LAN — Minecraft co-op over the Internet",
       "logo":"n2n Room LAN",
       "nav-features":"Features","nav-how":"How it works","nav-start":"Quick start","nav-download":"Download","nav-faq":"FAQ","nav-gh":"GitHub",
-      "nav-pro":"Pro Edition ↗", "nav-and":"Android ↗",
+      "nav-pro":"Pro Edition ↗", "nav-and":"Android ↗", "nav-ios":"iOS ↗",
       "pro-banner-t":"N2N LAN Pro","pro-banner-p":"Adds network diagnostics, connection audit, a room library and advanced parameters on top of the free edition — same 8-char room codes, installs side by side.","pro-banner-btn":"Explore Pro →",
       "kicker":"N2N · Room-style Virtual LAN",
       "hero-h1-1":"Turn distant computers","hero-h1-2":"into ","hero-h1-3":"one room",
@@ -596,7 +661,7 @@
       "s2-t":"Host clicks Create room","s2-p":"The client installs the virtual adapter, allows the firewall rule and picks a server by itself. A few seconds later the status turns to Connected and you get an 8-character invite code (copyable, with a QR code).",
       "s3-t":"Friend pastes the code","s3-p":"Your friend pastes the code into the Join box. Once both sides show Connected, open Minecraft → Open to LAN: your world shows up right away under Multiplayer. If the list is stale, type 10.x.0.1:25565 manually.","s3-p1":"Friend pastes the room code (plus the password for password rooms) and clicks \"Join Room\" — a virtual IP is assigned automatically. Once both show \"Connected\", connect to","s3-p2":"in Minecraft.",
       "dl-title":"Download","dl-sub":"Download right here, or copy the direct link into IDM / Thunder / aria2. Source code and full docs live in the repo.",
-      "dl1-t":"Windows installer (recommended)","dl1-p":"Double-click to install: it creates a desktop and Start Menu shortcut with the app icon, and ships its own uninstaller that cleans everything up. If SmartScreen appears on first run, click \"More info → Run anyway\". From v1.2.0 virtual IPs are assigned automatically (no more collisions when several friends join), and when there is no public IPv4 the app falls back to public IPv6 or same-LAN direct connect. v1.2.1 brings the Linux client onto the same 8-character room-code derivation and host-side IP assignment. The client now checks for new releases on startup and shows a banner with a Download button when one is available. v1.2.2 adds a live room member panel (head count, each member's virtual IP and who the host is) and cleans up stale edge / supernode processes left over from a previously crashed session, which fixes the \"Create room never connects\" case. v1.2.3 shows a one-time \"Star us on GitHub\" prompt on first launch; dismiss it and it will not come back. v1.2.4 adds a public supernode: this machine can run as a shared supernode when it has a reachable public IPv4/IPv6; when there is no own server and hole punching fails, the client probes and switches to an available public node, and warns about privacy and latency on the public relay. From v1.2.5 the engine is dual-stack IPv6/IPv4: supernode and client both work over IPv6, IPv6 is preferred and falls back to IPv4 automatically; an IPv6 supernode is now dialled directly instead of going through a local UDP forwarder. The overlay stays 10.x.0.0/24 and remains compatible with older clients. From v1.2.6 the dual-stack engine normalises peer addresses correctly: registering to an IPv4 supernode (e.g. 192.168.x.x:7654) succeeds on the first attempt instead of retrying forever, and PC-to-Android connectivity in the same room is verified (PC pings the Android virtual IP)."dl1-btn":"Download","dl1-copy":"Copy link","dl1-tip":"Paste the direct link into IDM / Thunder / Motrix; full speed via aria2:","dl1-sha":"sha256:","dl1-green":"Portable zip (no install, includes macOS/Linux scripts):","dl1-extra":"Older versions:","dl1-extra-link":"GitHub Releases",
+      "dl1-t":"Windows installer (recommended)","dl1-p":"Double-click to install: it creates a desktop and Start Menu shortcut with the app icon, and ships its own uninstaller that cleans everything up. If SmartScreen appears on first run, click \"More info → Run anyway\". From v1.2.0 virtual IPs are assigned automatically (no more collisions when several friends join), and when there is no public IPv4 the app falls back to public IPv6 or same-LAN direct connect. v1.2.1 brings the Linux client onto the same 8-character room-code derivation and host-side IP assignment. The client now checks for new releases on startup and shows a banner with a Download button when one is available. v1.2.2 adds a live room member panel (head count, each member's virtual IP and who the host is) and cleans up stale edge / supernode processes left over from a previously crashed session, which fixes the \"Create room never connects\" case. v1.2.3 shows a one-time \"Star us on GitHub\" prompt on first launch; dismiss it and it will not come back. v1.2.4 adds a public supernode: this machine can run as a shared supernode when it has a reachable public IPv4/IPv6; when there is no own server and hole punching fails, the client probes and switches to an available public node, and warns about privacy and latency on the public relay. From v1.2.5 the engine is dual-stack IPv6/IPv4: supernode and client both work over IPv6, IPv6 is preferred and falls back to IPv4 automatically; an IPv6 supernode is now dialled directly instead of going through a local UDP forwarder. The overlay stays 10.x.0.0/24 and remains compatible with older clients. From v1.2.6 the dual-stack engine normalises peer addresses correctly: registering to an IPv4 supernode (e.g. 192.168.x.x:7654) succeeds on the first attempt instead of retrying forever, and PC-to-Android connectivity in the same room is verified (PC pings the Android virtual IP).","dl1-btn":"Download","dl1-copy":"Copy link","dl1-tip":"Paste the direct link into IDM / Thunder / Motrix; full speed via aria2:","dl1-sha":"sha256:","dl1-green":"Portable zip (no install, includes macOS/Linux scripts):","dl1-extra":"Older versions:","dl1-extra-link":"GitHub Releases",
       "dl2-t":"Source / Linux scripts","dl2-p":"Room manager source (Python), Linux one-click deploy script, Docker option and join_room_linux.sh live in the repo — the all-in-one pack above also ships the full source.","dl2-btn":"Open the repo",
       "dl3-t":"macOS client","dl3-p":"One-click script builds the n2n edge and launches the same GUI as Windows; tested on both Intel and Apple Silicon (M-series). Or go zero-install and connect straight to the host IP:25565.","dl3-btn":"macOS steps",
       "faq-title":"FAQ","faq-sub":"The pitfalls people hit most, in a few lines.",
@@ -604,7 +669,22 @@
       "q2-t":"Why can't I just send my friend the exe?","q2-p":"Not needed anymore: just send the installer (or the portable zip). The exe still needs bin/ (edge engine), driver/ (TAP adapter) and tools/ next to it, so never copy the exe alone.",
       "q3-t":"Both show \"Connected\" but we can't see each other in-game?","q3-p":"First make sure both sides use the exact same 8-character code (one wrong character means a different room). Then check the Minecraft version and mods match. If it still doesn't show, use Multiplayer → Direct Connect with 10.x.0.1:25565 to skip LAN discovery.",
       "q4-t":"How many players per room?","q4-p":"The upstream supernode engine sets no hard limit, but staying within 8 players is recommended: with more people part of the traffic goes through the relay and the host's upload becomes the bottleneck. The client does not enforce a cap, and we say so plainly.",
-      "foot-license":"MIT License · built on n2n (GPLv3) & OpenVPN TAP driver (GPLv2) · this page is open source like the project","foot-gh":"GitHub","foot-pro":"Pro edition","foot-doc":"Docs","foot-and":"Android"
+      "foot-license":"MIT License · built on n2n (GPLv3) & OpenVPN TAP driver (GPLv2) · this page is open source like the project","foot-gh":"GitHub","foot-pro":"Pro edition","foot-doc":"Docs","foot-and":"Android",
+      "foot-ios":"iOS",
+      "ios-title":"Joining a room from an iPhone",
+      "ios-sub":"iOS has no system-wide VpnService like Android, and a real system tunnel (NetworkExtension) can only be signed with a paid Apple Developer account. So on iPhone there are exactly two paths: borrow an existing App that already owns the tunnel, or use this project's unsigned build.",
+      "ios1-t":"Method 1 · VX proxy client + PC as the gateway",
+      "ios1-p":"Install VX on the iPhone (it ships with the system tunnel entitlement), point its \"node\" at the room gateway script running on your PC, and add one IP-CIDR 10.0.0.0/8 rule so the whole room subnet goes into the tunnel. With TUN on, the browser, games and every other App can reach 10.x.0.x directly. The catch: the PC must be in the room, and the phone must be able to reach that PC.",
+      "ios1-btn1":"Get VX (US App Store)","ios1-btn2":"Room gateway script",
+      "ios2-t":"Method 2 · N2N LAN iOS room proxy",
+      "ios2-p":"This project's own iOS build: the n2n engine plus a userspace TCP/IP stack live inside the App, so once it joins the room it opens a local SOCKS5 port (127.0.0.1:1080) — just point any proxy-capable App or browser at it. No PC required, but it is not system-wide: only Apps that support SOCKS5 get through.",
+      "ios2-btn1":"Download ipa v1.1.0","ios2-btn2":"iOS site",
+      "ios3-t":"Setting up Method 1",
+      "ios3-li1":"Join the room on your PC with n2n LAN Pro and confirm the TAP adapter has a 10.x.0.x address",
+      "ios3-li2":"Start the gateway: python room_egress.py --bind 0.0.0.0 --port 10808, and allow inbound TCP 10808 in the firewall",
+      "ios3-li3":"VX → Nodes → add SOCKS5: server = the PC's LAN IP (e.g. 192.168.0.104), port 10808, no auth",
+      "ios3-li4":"VX → routing rules: IP-CIDR,10.0.0.0/8 → that node, everything else DIRECT",
+      "ios3-li5":"Turn on TUN mode; afterwards any App can open http://10.x.0.x. On cellular, use the PC's public IPv6 address as the server instead"
     }
   };
 
