@@ -356,7 +356,7 @@ nohup supernode -p 7654 > /root/supernode.log 2>&1 &
 ```
 n2n-lan/
 ├── README.md
-├── LICENSE                   # 本仓库源码许可（MIT）
+├── LICENSE                   # 本仓库源码许可（MIT + NO CLAUDE / MITNC-1.0）
 ├── .gitignore
 ├── server/                      # 公网服务器端
 │   ├── deploy_supernode.sh      #   Linux 一键部署（编译 + systemd + 防火墙）
@@ -387,7 +387,7 @@ n2n-lan/
 
 ## 开源与构建
 
-- **源码许可**：本仓库自有代码（房间管理工具、部署脚本）采用 **MIT**（见 LICENSE）。
+- **源码许可**：本仓库自有代码（房间管理工具、部署脚本）采用 **MIT + NO CLAUDE（MITNC-1.0）**（见 LICENSE）。
 - **内置二进制许可**：`bin/edge.exe`、`bin/supernode.exe` 来自 n2n（**GPLv3**，github.com/ntop/n2n，
   lucktu 预编译版）；`driver/tap-windows/` 为 OpenVPN TAP 驱动组件（**GPLv2**）。再分发请遵守相应许可并保留来源声明。
 - **WinIPBroadcast.exe 不随仓库分发**：该工具提取自 Bug侠 EasyN2N 包（bugxia.com），许可未明；

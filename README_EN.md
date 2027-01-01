@@ -338,7 +338,7 @@ Send the printed address (like `[2409:xxxx]:7654`) to your friends and let them 
 ```
 n2n-lan/
 ├── README.md / README_EN.md
-├── LICENSE                   # MIT for this repo's own code
+├── LICENSE                   # MIT + NO CLAUDE (MITNC-1.0) for this repo's own code
 ├── .gitignore
 ├── server/                      # public server side
 │   ├── deploy_supernode.sh      #   Linux one-click (compile + systemd + firewall)
@@ -365,7 +365,7 @@ n2n-lan/
 
 ## Open Source & Building
 
-- **Source license**: this repo's own code (Room Manager, deploy scripts) is **MIT** (see LICENSE).
+- **Source license**: this repo's own code (Room Manager, deploy scripts) is **MIT + NO CLAUDE (MITNC-1.0)** (see LICENSE).
 - **Bundled binaries**: `bin/edge.exe`, `bin/supernode.exe` are from n2n (**GPLv3**,
   github.com/ntop/n2n, lucktu prebuilt); `driver/tap-windows/` are OpenVPN TAP driver
   components (**GPLv2**). Redistribution must respect the respective licenses.
