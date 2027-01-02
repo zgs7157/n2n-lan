@@ -91,7 +91,7 @@ MC_PORT = 25565            # 我的世界 Java 版默认端口
 MAX_ROOM_PLAYERS = 8       # 建议人数上限（仅提示，n2n 层不强制）
 
 # 版本号与在线更新（与 setup_n2n.iss 的 MyAppVersion、Release tag 保持一致）
-APP_VERSION = "1.2.4"
+APP_VERSION = "1.2.7"
 UPDATE_REPO = "zgs7157/n2n-lan"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % UPDATE_REPO
 UPDATE_PAGE = "https://github.com/%s/releases/latest" % UPDATE_REPO
