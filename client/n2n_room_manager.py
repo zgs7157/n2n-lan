@@ -122,12 +122,10 @@ DEFAULT_CONFIG = {
 # 内置公共 supernode 候选池：无自有服务器且打洞失败时，兜底自动探测并切换。
 # 均为社区共享节点，可达性与协议版本以运行时探测/握手为准；用户可在「备用公共节点」里补充自有节点。
 BUILTIN_PUBLIC_NODES = [
-    "n2n.laiyx.win:10090",
-    "nton.eu.org:10090",
+    "ouno.eu.org:10090",
+    "n2n.lucktu.com:10090",
     "n2n.lu8.win:10090",
-    "n2n.haoren.eu.org:10090",
-    "hk1.davisye.cn:7654",
-    "n2n.lucktu.com:10088",
+    "nton.eu.org:10090",
 ]
 
 RE_ROOM_CODE = re.compile(r"^([A-Za-z0-9_-]{3,32})@(10\.\d{1,3}\.0)#([A-Za-z0-9]{6,16})$")
@@ -1116,20 +1114,39 @@ def parse_supernode(sn):
     return "v4", sn, 7654
 
 
+def _build_probe_reg_packet(community):
+    """构造最小 n2n v3 REGISTER_SUPER 报文用于真实连通探测。"""
+    import random, struct
+    comm = community.encode("utf-8", "ignore")[:20].ljust(20, b"\x00")
+    pkt = struct.pack("!BBH", 3, 3, 5) + comm
+    pkt += struct.pack("!I", random.randint(1, 0xFFFFFFFF))
+    pkt += bytes([0x02, 0x11, 0x22, 0x33, 0x44, 0x55])
+    pkt += struct.pack("!IB", 0x0AFAAAFB, 24)
+    pkt += b"n2n0".ljust(16, b"\x00")
+    pkt += struct.pack("!HH", 0, 0) + struct.pack("!I", 0)
+    return pkt
+
+
 def probe_supernode(sn, timeout=1.2):
-    """UDP 粗探公共节点：DNS 可解析且端口可连通即视为可达。返回 (ok, addr, port)。"""
+    """真实发包探测超级节点：发送 REGISTER_SUPER，收到回应（ACK/NAK 等任意回包）才算可达。
+    旧版只做 UDP connect()，不发包恒返回 True，会把死节点误判成可用。"""
     try:
         kind, host, port = parse_supernode(sn)
         fam = socket.AF_INET6 if kind == "v6" else socket.AF_INET
         infos = socket.getaddrinfo(host, port, fam, socket.SOCK_DGRAM)
         if not infos:
             return False, "", port
+        pkt = _build_probe_reg_packet("probe-%x" % (int(time.time()) & 0xFFFF))
+        deadline = time.time() + max(0.4, timeout)
         for _, _, _, _, addr in infos:
             s = socket.socket(fam, socket.SOCK_DGRAM)
             try:
-                s.settimeout(timeout)
-                s.connect(addr)
-                return True, addr[0], port
+                s.bind(("::" if fam == socket.AF_INET6 else "0.0.0.0", 0))
+                s.settimeout(max(0.2, deadline - time.time()))
+                s.sendto(pkt, addr)
+                data, peer = s.recvfrom(2048)
+                if data and len(peer) >= 2 and peer[1] == port:
+                    return True, addr[0], port
             except OSError:
                 continue
             finally:
@@ -1937,7 +1954,7 @@ class EdgeSession:
                 # 引擎已支持 IPv6 双栈：直接把 v6 地址交给 edge，不再经本机 UDP 转发
                 args += ["-l", "[%s]:%d" % (host, port)]
             else:
-                args += ["-l", sn]
+                args += ["-l", "%s:%d" % (host, port)]
         cfg = self.app.cfg
         if cfg.get("use_multicast", True):
             args.append("-E")
@@ -2057,7 +2074,7 @@ def plan_host_network(cfg=None, port=DEFAULT_SUPERNODE_PORT, local6=None):
         cands = [ip for ip in pool if is_public_ipv6(ip)]
         v6 = sorted(cands)[0] if cands else ""
     if v6:
-        return {"mode": "v6", "server": v6, "detail": "public ipv6", "lan_ip": lan}
+        return {"mode": "v6", "server": "[%s]:%d" % (v6, port), "detail": "public ipv6", "lan_ip": lan}
 
     # 兜底二：同一局域网内直连（两边在同一个路由器/WiFi 下，不依赖公网）
     if lan:
